@@ -7,6 +7,11 @@ venv/
 
 # Instructor-only material (never publish solutions)
 reference/
+
+# Optional phase-2 official-test files. Not published yet: shipping them for
+# only some exercises would gate those exercises harder than the rest. The
+# doctests they contain are public anyway (they are on the exercise pages),
+# so this line can go once every submittable exercise has one.
 reference_tests/
 
 # Local site preview / editor cruft
