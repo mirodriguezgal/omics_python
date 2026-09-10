@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Instructor-only material (never publish solutions)
+reference/
+reference_tests/
+
+# Local site preview / editor cruft
+.DS_Store
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,148 @@
+# omics_python — course exercise collection
+
+Source of truth for the programming exercises used in the *omics with Python*
+course. Published with GitHub Pages at
+<https://mirodriguezgal.github.io/omics_python/>.
+
+Students submit their work in **Moodle** (one assignment per task; a `.py` file
+plus a `.pdf` commentary). This repository holds the exercise statements, the
+pre-submission checker, and the instructor's bookkeeping — not the submissions.
+
+> **Exercise names are frozen.** Recorded videos and slides refer to exercises by
+> name (`amino_3to1`, `dipeptides`, `promoters`, …). Never rename an exercise or
+> its file; add, don't restructure.
+
+## Repository layout
+
+```
+omics_python/
+├── index.html          # the exercise index — 8 sections, 58 exercises
+├── <exercise>.html     # one page per exercise (see "Anatomy of a page")
+├── *.fasta *.dna *.txt *.fa   # data files the exercises read
+├── README.md           # this file
+└── .gitignore          # also hides reference/ so solutions never get committed
+```
+
+There is **no static site generator** — no Jekyll, Quarto or MkDocs config. Every
+page is hand-written HTML with a small inline `<style>` block, and every internal
+link is relative. `.nojekyll` tells GitHub Pages to publish the files verbatim
+instead of running them through Jekyll.
+
+Data files sit next to the pages because the statements link to them relatively
+(e.g. `promoters.html` links to `sequence.fasta`), so the same link works locally
+and on the published site.
+
+## Previewing the site locally
+
+No build step. Either open `index.html` in a browser, or serve the folder so that
+relative links and data-file downloads behave exactly as they do in production:
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000/
+```
+
+## Anatomy of an exercise page
+
+Each page follows the same skeleton. Copy an existing page rather than writing one
+from scratch:
+
+| Section | Purpose |
+| --- | --- |
+| `<h1>` | the exercise name, identical to the filename |
+| `<h2>Description</h2>` | the statement. **Do not reword** — the videos follow this text |
+| `<h2>Hint</h2>` | optional nudges, module suggestions, expected magnitudes |
+| `<h2>Examples</h2>` | human-readable input/output illustrations |
+| `<h2>Tests</h2>` | the **official doctests** students paste into their docstring |
+| footer | `Back to index` link, optional `Related exercises` list |
+
+`Tests` is the authoritative part: it fixes the function names, their signatures
+and their return values, and it is what the pre-submission checker runs. 48 of the
+58 pages currently have one.
+
+**Function names come from the page, not from the exercise name.** An exercise may
+require several functions with their own names — `promoters`, for instance,
+specifies `read_fasta(filename)` and `find_matches(motif, dna)`. Follow whatever
+each page's `Tests` block already declares.
+
+Because doctests need a value to compare against, a function must **return** its
+result. Where the older statements say "print", the function returns the same
+content and any printing happens under an `if __name__ == "__main__":` guard.
+
+## Adding or editing an exercise
+
+1. Copy the closest existing page to `<new_name>.html`.
+2. Update the `<h1>`, `Description`, `Hint` and `Examples`.
+3. Write the `Tests` block, then verify it against a real solution before
+   committing (see below) — a wrong official doctest blocks every student.
+4. Add a link to the appropriate section of `index.html`:
+   ```html
+   <div class="exercise">
+     <h3 class="exercise-description"><a href="<new_name>.html"><new_name></a></h3>
+   </div>
+   ```
+5. Commit the page and the index change together.
+
+To check that no page and no index entry has gone stale:
+
+```bash
+# every exercise file is linked from the index, and every index link exists
+diff <(grep -o 'href="[a-z_0-9]*\.html"' index.html | sed 's/href="//;s/"//' | sort) \
+     <(ls *.html | grep -v '^index.html$' | sort)
+
+# which pages still lack an official-tests block
+for f in *.html; do [ "$f" = index.html ] && continue
+  grep -q '<h2>Tests</h2>' "$f" || echo "no Tests block: $f"; done
+```
+
+## Reference solutions
+
+Solutions are **not kept in this repository** — it is public and the exercises are
+reused across years. They live in a separate private repository, one file per
+exercise, each carrying that exercise's official doctests so the statements stay
+verifiable:
+
+```bash
+for f in reference/*.py; do python3 -m doctest "$f" || echo "FAILED: $f"; done
+```
+
+Silence means every official doctest on the site is correct. `reference/` and
+`reference_tests/` are in `.gitignore` as a second line of defence, so a stray
+solution file cannot be committed here by accident.
+
+Two exercises need **Biopython** (`pip install biopython`): `exp_freq` and
+`score_seqs_substmat`.
+
+## Pre-submission checker
+
+*Not yet in the repository.* `check_submission.py` will live at the repo root and
+students will run it before uploading to Moodle:
+
+```bash
+wget https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py
+python3 check_submission.py --task 2 .
+```
+
+It reports per file and ends in `READY TO SUBMIT` or `NOT READY`, plus a
+`Receipt` line that students paste into the Moodle assignment's online-text field.
+The receipt is a nudge, not a lock — a determined student can read the script.
+See `SUBMISSION_CHECK.md` (to be added alongside it) for the student-facing
+instructions, and keep the checker's `TASKS` dictionary in sync with the Moodle
+task descriptions whenever a week's options change.
+
+## Which exercises students may submit
+
+| Moodle task | Requirement |
+| --- | --- |
+| 2.1 | `dipeptides` |
+| 2.2 | exactly 2 of `gc_content_cds`, `count_matches`, `count_repeated`, `amino_3to1`, `dna_rna_protein`, `complementary`, `palindromes` |
+| 2.3 | `promoters` (mandatory) plus exactly 1 of `frames`, `rna_to_prot`, `overlaps` |
+| 2.4 | exactly 2 of `exp_freq`, `score_seqs` (`score_seqs_gap` / `score_seqs_substmat` also accepted), `kmers`, `indexing` |
+
+Submitted files are named `<Surname>_<exercise>.py`.
+
+## Publishing
+
+GitHub Pages serves the `main` branch, root folder. Pushing to `main` republishes;
+there is no build to wait on beyond the Pages deployment itself. Work on a branch
+and merge, so `main` is always a publishable state.
