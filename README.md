@@ -16,11 +16,14 @@ pre-submission checker, and the instructor's bookkeeping — not the submissions
 
 ```
 omics_python/
-├── index.html          # the exercise index — 8 sections, 58 exercises
-├── <exercise>.html     # one page per exercise (see "Anatomy of a page")
+├── index.html            # the exercise index — 8 sections, 58 exercises
+├── submission_check.html # student-facing: how to run the checker
+├── <exercise>.html       # one page per exercise (see "Anatomy of a page")
 ├── *.fasta *.dna *.txt *.fa   # data files the exercises read
-├── README.md           # this file
-└── .gitignore          # also hides reference/ so solutions never get committed
+├── check_submission.py   # the pre-submission gate students download
+├── SUBMISSION_CHECK.md   # the same instructions, for the repo
+├── README.md             # this file
+└── .gitignore            # hides reference/ so solutions never get committed
 ```
 
 There is **no static site generator** — no Jekyll, Quarto or MkDocs config. Every
@@ -115,20 +118,39 @@ Two exercises need **Biopython** (`pip install biopython`): `exp_freq` and
 
 ## Pre-submission checker
 
-*Not yet in the repository.* `check_submission.py` will live at the repo root and
-students will run it before uploading to Moodle:
+`check_submission.py` sits at the repo root. Students download that one file and
+run it in the folder they are about to upload:
 
 ```bash
 wget https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py
 python3 check_submission.py --task 2 .
 ```
 
-It reports per file and ends in `READY TO SUBMIT` or `NOT READY`, plus a
-`Receipt` line that students paste into the Moodle assignment's online-text field.
-The receipt is a nudge, not a lock — a determined student can read the script.
-See `SUBMISSION_CHECK.md` (to be added alongside it) for the student-facing
-instructions, and keep the checker's `TASKS` dictionary in sync with the Moodle
-task descriptions whenever a week's options change.
+It reports per file and ends in `READY TO SUBMIT` or `NOT READY` (exit status 0
+or 1), plus a `Receipt` line that students paste into the Moodle assignment's
+online-text field. Student code is imported and doctested in a child process
+with `stdin` closed and a 60-second timeout, so an endless loop or a stray
+`input()` cannot hang the check.
+
+The student-facing instructions live in two places, kept in step with each other:
+[`SUBMISSION_CHECK.md`](SUBMISSION_CHECK.md) for the repo, and
+`submission_check.html` for the published site, which the index links to.
+
+Whenever a week's options change, edit the checker's `TASKS` dictionary and the
+matching Moodle description together.
+
+The receipt is a nudge, not a lock — a student can read the script. It is derived
+from the SHA-256 of each checked file, so re-running the checker on a downloaded
+submission reproduces the receipt the student pasted; a mismatch means the files
+changed after checking.
+
+An optional stronger gate is already wired in: when a file
+`reference_tests/<exercise>.txt` sits next to the checker, it runs those
+*official* tests against the student's functions and reports them as a separate
+authoritative check, so a student's own weak doctests are not enough. Exercises
+without such a file are unaffected. Nothing is published yet — covering only some
+exercises would gate those harder than the rest — so `reference_tests/` is in
+`.gitignore` for now.
 
 ## Which exercises students may submit
 

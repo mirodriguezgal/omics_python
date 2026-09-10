@@ -1,0 +1,123 @@
+# Checking your submission
+
+Run `check_submission.py` on your files **before** you upload anything to
+Moodle. It reports what is wrong and ends in either `READY TO SUBMIT` or
+`NOT READY`.
+
+The same instructions, with the troubleshooting table, are on the course site:
+<https://mirodriguezgal.github.io/omics_python/submission_check.html>
+
+Only Python 3 is needed. Two exercises (`exp_freq`, `score_seqs_substmat`) also
+need Biopython; the script says so plainly rather than showing a traceback.
+
+## 1. Prepare the folder
+
+Put everything you are handing in into one folder:
+
+- one `.py` file per exercise, named `<Surname>_<exercise>.py` — for example
+  `Rodriguez_palindromes.py`. Spell the exercise exactly as on the site.
+- your commentary as a `.pdf`.
+- any data file the exercise reads, **next to** your `.py`. The tests open them
+  by bare name: `promoters` needs `sequence.fasta`, `rna_to_prot` needs
+  `gencode.txt`, `gc_content_cds` needs `brca1_cds.dna`.
+
+## 2. Download the checker
+
+Once, into that folder:
+
+```bash
+wget https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py
+# or, without wget:
+curl -O https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py
+```
+
+## 3. Run it
+
+```bash
+python3 check_submission.py --task 2 .        # the example is task 2
+python3 check_submission.py --task 2 --list   # what this task expects
+```
+
+`--task` takes `1`, `2`, `3` or `4`; the slide numbering `2.1`–`2.4` also works.
+
+## 4. Read the result
+
+| Mark | Meaning |
+| --- | --- |
+| `[ok]` | that check passed |
+| `[FAIL]` | blocks you — fix it and run again |
+| `[warn]` | does not block you, but read it (usually a missing PDF or data file) |
+
+A successful run ends like this:
+
+```
+========================================================================
+READY TO SUBMIT
+Paste the line below into the assignment's online-text box in Moodle.
+Receipt: OMX1.0-task2-READY-2files-fe1f7958914d
+========================================================================
+```
+
+Paste the `Receipt` line into the assignment's online-text box in Moodle.
+
+## What it checks
+
+1. the folder holds the files the task asks for, no more and no fewer;
+2. each file is named `<Surname>_<exercise>.py`, all with the same surname;
+3. a commentary `.pdf` is present;
+4. each file compiles;
+5. nothing runs when the file is imported;
+6. every function has a docstring, and at least one carries doctests;
+7. the doctests all pass.
+
+Exit status is `0` for `READY TO SUBMIT` and `1` otherwise, so it can be used in
+a script.
+
+## How your files must be shaped
+
+All tested code lives **inside functions**, each with a docstring carrying the
+doctests from its exercise page. Nothing may run on import, so printing goes
+under a guard. A doctest compares a *value*, so functions must **return** their
+result — where an older statement says "print", return the same content and
+print it under the guard:
+
+```python
+"""One line saying what this module does."""
+
+
+def palin1(seq):
+    """Say whether seq is a palindrome.
+
+    >>> palin1('ACCTAGGT')
+    True
+    >>> palin1('GCCGAGGT')
+    False
+    """
+    return seq == rev_compl(seq)
+
+
+if __name__ == "__main__":
+    print(palin1("ACCTAGGT"))
+```
+
+## Notes for the instructor
+
+- The task/exercise sets live in the `TASKS` dictionary at the top of
+  `check_submission.py`. If a week's options change, edit that dictionary and
+  the matching Moodle description together.
+- Student code is imported and doctested in a **child process**, with `stdin`
+  closed and a 60-second timeout (`DOCTEST_TIMEOUT`), so a crash, an endless
+  loop or a stray `input()` cannot hang the check. `cwd` is the submission
+  folder so that `open("sequence.fasta")` resolves.
+- The receipt is derived from the SHA-256 of each checked file, so re-running
+  the script on the downloaded submission reproduces the receipt the student
+  pasted. A receipt that does not match means the files changed after checking.
+  It is a nudge, not a security token — a student can read the script. A truly
+  enforced gate needs a server-side runner or a Moodle plugin such as VPL or
+  CodeRunner.
+- **Optional stronger gate:** the checker already runs the *official* tests when
+  a file `reference_tests/<exercise>.txt` sits next to it, using
+  `doctest.testfile(..., globs=vars(module))`, and reports it as a separate
+  authoritative check. Exercises without such a file are unaffected, so it can
+  be rolled out one exercise at a time. Nothing is published yet, because
+  covering only some exercises would gate those harder than the rest.
