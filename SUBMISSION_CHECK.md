@@ -14,8 +14,8 @@ no Biopython their doctests cannot run, so the check cannot pass.
 
 The last task, the **web application**, is checked by a different script,
 `check_webapp.py`, which drives the running app instead of doctesting files. Its
-instructions are on the course site:
-<https://mirodriguezgal.github.io/omics_python/webapp.html>
+instructions are in the tutorial itself:
+<https://mirodriguezgal.github.io/omics_python/webapp_tutorial.pdf>
 
 ## 1. Prepare the folder
 

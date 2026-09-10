@@ -22,8 +22,7 @@ omics_python/
 ├── *.fasta *.dna *.txt *.fa   # data files the exercises read
 ├── check_submission.py   # the pre-submission gate students download
 ├── SUBMISSION_CHECK.md   # the same instructions, for the repo
-├── webapp.html           # the last task: a Flask web app (statement + checker)
-├── webapp_tutorial.pdf   # the same tutorial, printable (the Moodle handout)
+├── webapp_tutorial.pdf   # the last task: the Flask web-app tutorial (Moodle handout)
 ├── webapp_starter/       # the starter app students build on (app.py, templates/, static/)
 ├── check_webapp.py       # the pre-submission gate for the web app
 ├── validate_official_tests.py  # instructor: verify the Tests blocks are correct
@@ -179,9 +178,9 @@ exercises would gate those harder than the rest — so `reference_tests/` is in
 ## The web-app task
 
 The last task is not an exercise page but a small Flask application:
-`webapp.html` is the statement, `webapp_tutorial.pdf` the same text as the
-printable Moodle handout, and `webapp_starter/` the working minimal app students
-start from — two Python files, six templates, one image, plus `app_motif.py` and
+`webapp_tutorial.pdf` is the statement — the same handout as in Moodle, the one
+page of this repository that is a PDF rather than HTML — and `webapp_starter/`
+the working minimal app students start from — two Python files, six templates, one image, plus `app_motif.py` and
 `app_transform.py`, whose routes they paste into `app.py`, and
 `extra_tool.json.example`.
 
