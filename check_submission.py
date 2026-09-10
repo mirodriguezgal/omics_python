@@ -714,7 +714,9 @@ def main(argv=None):
     per_file = []
     for exercise, path in sorted(found.items()):
         report = Report(f"{os.path.basename(path)}  ({exercise})")
-        with open(path, encoding="utf-8", errors="replace") as handle:
+        # utf-8-sig: a file saved by a Windows editor may start with a BOM,
+        # which Python itself accepts but ast.parse() would reject.
+        with open(path, encoding="utf-8-sig", errors="replace") as handle:
             source = handle.read()
         runnable, has_doctests = check_structure(path, source, report)
         if runnable:
