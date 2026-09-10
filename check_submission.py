@@ -8,7 +8,8 @@ that your doctests actually pass -- then prints READY TO SUBMIT or NOT READY.
     python3 check_submission.py --task 2 .
 
 Only the standard library is required. Biopython is needed for a few
-exercises; the script says so plainly instead of showing a traceback.
+exercises; the script says so plainly instead of showing a traceback, and
+asks you to install it -- its doctests cannot be checked without it.
 
 Exercise statements and their official tests:
 https://mirodriguezgal.github.io/omics_python/
@@ -559,7 +560,13 @@ def run_doctests(folder, path, exercise, report, expect_doctests=True):
     if payload.get("phase") == "import" and payload.get("error"):
         hint = biopython_hint(payload["error"])
         if hint and exercise in NEEDS_BIOPYTHON:
-            report.add(WARN, "Biopython is not installed, so this file was not run", hint)
+            # Blocking: without Biopython the doctests never run, so nothing
+            # here shows whether the submitted code works.
+            report.add(
+                FAIL,
+                "Biopython is not installed, so this file could not be run",
+                hint,
+            )
         else:
             report.add(
                 FAIL,

@@ -40,7 +40,9 @@
      It ends with either <b>READY TO SUBMIT</b> or <b>NOT READY</b>.</p>
 
   <p>Only Python 3 is needed. A couple of exercises also need Biopython, and the
-     script says so plainly if it is missing.</p>
+     script says so plainly if it is missing. Install it before checking those
+     two exercises: without Biopython their doctests cannot run, so the check
+     cannot pass.</p>
 
   <h2>1. Prepare the folder</h2>
 
@@ -191,7 +193,7 @@ Receipt: OMX1.0-task2-READY-2files-fe1f7958914d
     </tr>
     <tr>
       <td>Biopython is not installed</td>
-      <td>Run <b>python3 -m pip install biopython</b>. Only <b>exp_freq</b> and
+      <td>This blocks you: the doctests cannot run without it. Run <b>python3 -m pip install biopython</b>. Only <b>exp_freq</b> and
           <b>score_seqs_substmat</b> need it.</td>
     </tr>
   </table>

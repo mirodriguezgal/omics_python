@@ -9,6 +9,8 @@ The same instructions, with the troubleshooting table, are on the course site:
 
 Only Python 3 is needed. Two exercises (`exp_freq`, `score_seqs_substmat`) also
 need Biopython; the script says so plainly rather than showing a traceback.
+Install it (`python3 -m pip install biopython`) before checking those two: with
+no Biopython their doctests cannot run, so the check cannot pass.
 
 ## 1. Prepare the folder
 
