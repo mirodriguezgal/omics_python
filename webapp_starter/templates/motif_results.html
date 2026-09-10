@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block body %}
+<div>
+    <p>The input sequence was</p>
+    <p class=sequence> {{ input_text }}</p>
+    <br>
+    <p>The motif was</p>
+    <p class=sequence> {{ motif_text }}</p>
+    <br>
+    <p>{{ out_text}}</p>
+</div>
+{% endblock %}

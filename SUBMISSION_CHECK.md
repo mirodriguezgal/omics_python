@@ -12,6 +12,11 @@ need Biopython; the script says so plainly rather than showing a traceback.
 Install it (`python3 -m pip install biopython`) before checking those two: with
 no Biopython their doctests cannot run, so the check cannot pass.
 
+The last task, the **web application**, is checked by a different script,
+`check_webapp.py`, which drives the running app instead of doctesting files. Its
+instructions are on the course site:
+<https://mirodriguezgal.github.io/omics_python/webapp.html>
+
 ## 1. Prepare the folder
 
 Put everything you are handing in into one folder:

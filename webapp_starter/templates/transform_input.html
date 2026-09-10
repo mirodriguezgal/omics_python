@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block body %}
+<div>
+    <br><br>
+    <form action="/transform_results.html" method="POST">
+        <label>Your sequence:</label><br>
+        <textarea name="input_seq" rows=10 cols=82></textarea>
+        <br><br>
+        <input type="radio" name="transform" value="transcribe">
+        <label>Transcribe to RNA</label><br>
+        <input type="radio" name="transform" value="translate">
+        <label>Translate to protein</label><br>
+        <!-- Part 3 of the tutorial: add two more radio buttons here, one for
+             complementary and one for reverse complementary. Use the exact
+             "value" attributes given in the tutorial so the automatic
+             checker can find them (the visible label text is up to you). -->
+        <br>
+        <input type="submit" name="submit" value="Run">
+        <p></p><br>
+    </form>
+</div>
+{% endblock %}

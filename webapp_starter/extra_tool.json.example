@@ -1,0 +1,19 @@
+{
+  "_comment": "Rename this file to extra_tool.json and fill it in with YOUR extra tool. This plays the same role as a doctest: you declare one worked example, and check_webapp.py replays it against your app to confirm it really works. Delete this _comment key or leave it, it is ignored.",
+
+  "name": "GC content",
+
+  "_input_route_comment": "The route that shows the input form for your tool (a GET request).",
+  "input_route": "/gc_input.html",
+
+  "_results_route_comment": "The route your form POSTs to, that computes and shows the result.",
+  "results_route": "/gc_results.html",
+
+  "_form_data_comment": "The exact form field name(s) your <input>/<textarea> use, with one example value each.",
+  "form_data": {
+    "input_seq": "ATGCGCGC"
+  },
+
+  "_expect_contains_comment": "One or more exact strings that MUST appear somewhere in the rendered results page for the form_data above. Compute this by hand (or run your own app once) -- do not guess.",
+  "expect_contains": ["75.0"]
+}

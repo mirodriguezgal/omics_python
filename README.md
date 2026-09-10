@@ -22,6 +22,10 @@ omics_python/
 ├── *.fasta *.dna *.txt *.fa   # data files the exercises read
 ├── check_submission.py   # the pre-submission gate students download
 ├── SUBMISSION_CHECK.md   # the same instructions, for the repo
+├── webapp.html           # the last task: a Flask web app (statement + checker)
+├── webapp_tutorial.pdf   # the same tutorial, printable (the Moodle handout)
+├── webapp_starter/       # the starter app students build on (app.py, templates/, static/)
+├── check_webapp.py       # the pre-submission gate for the web app
 ├── validate_official_tests.py  # instructor: verify the Tests blocks are correct
 ├── README.md             # this file
 └── .gitignore            # hides reference/ so solutions never get committed
@@ -172,6 +176,42 @@ without such a file are unaffected. Nothing is published yet — covering only s
 exercises would gate those harder than the rest — so `reference_tests/` is in
 `.gitignore` for now.
 
+## The web-app task
+
+The last task is not an exercise page but a small Flask application:
+`webapp.html` is the statement, `webapp_tutorial.pdf` the same text as the
+printable Moodle handout, and `webapp_starter/` the working minimal app students
+start from — two Python files, six templates, one image, plus `app_motif.py` and
+`app_transform.py`, whose routes they paste into `app.py`, and
+`extra_tool.json.example`.
+
+Graded part: two extra transformations (complementary and reverse complementary)
+and one tool of the student's own, with its own routes and templates.
+
+`check_webapp.py` is its checker, downloaded the same way as
+`check_submission.py`:
+
+```bash
+wget https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_webapp.py
+python3 check_webapp.py .
+```
+
+It imports the student's `app.py` in a child process (with `Flask.run` stubbed
+out and a 25-second timeout, so a stray `app.run()` or a blocking route cannot
+hang it), then drives the app through Flask's test client: `/`, both motif cases,
+the four transform options, and the student's own tool. Expected RNA, protein,
+complement and reverse complement are computed with Biopython at check time, not
+hard-coded, so the checker agrees with whatever Biopython version is installed.
+
+Two fixed contracts let the checker find the student's work, exactly like the
+file-naming convention elsewhere: the two new radio buttons must use
+`value="complement"` and `value="reverse_complement"`, and the student's own tool
+is declared in `extra_tool.json` (routes, form fields, and one worked example the
+checker replays — the same idea as a doctest, for a route). Editing the tutorial
+means editing the checker's contracts with it.
+
+Needs Flask and Biopython: `python3 -m pip install flask biopython`.
+
 ## Which exercises students may submit
 
 | Moodle task | Requirement |
@@ -180,6 +220,8 @@ exercises would gate those harder than the rest — so `reference_tests/` is in
 | 2.2 | exactly 2 of `gc_content_cds`, `count_matches`, `count_repeated`, `amino_3to1`, `dna_rna_protein`, `complementary`, `palindromes` |
 | 2.3 | `promoters` (mandatory) plus exactly 1 of `frames`, `rna_to_prot`, `overlaps` |
 | 2.4 | exactly 2 of `exp_freq`, `score_seqs` (`score_seqs_gap` / `score_seqs_substmat` also accepted), `kmers`, `indexing` |
+| 5 | a quiz in Moodle, nothing to hand in here |
+| 6 | the web app: the project folder zipped, plus the PDF |
 
 Submitted files are named `<Surname>_<exercise>.py`.
 
