@@ -27,9 +27,10 @@
 <h2>Hint</h2>
 <p>You can open the fasta file using Biopython
 </p>
-<pre>from Bio import SeqIO
+<pre><code>from Bio import SeqIO
 SeqIO.parse(filename, "fasta")
-</pre >
+</code></pre>
+<p>In <b>protein_database.fasta</b> the identifiers look like <b>tr|K7D4N0|K7D4N0_PANTR</b>; the keys of the dictionary are the entry names (<b>K7D4N0_PANTR</b>), i.e. the last field of the identifier.</p>
 
 <h2>Tests</h2>
   <pre>    >>> fasta2words("thefastcat.fasta", 3)
