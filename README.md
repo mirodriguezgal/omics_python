@@ -22,6 +22,7 @@ omics_python/
 ├── *.fasta *.dna *.txt *.fa   # data files the exercises read
 ├── check_submission.py   # the pre-submission gate students download
 ├── SUBMISSION_CHECK.md   # the same instructions, for the repo
+├── validate_official_tests.py  # instructor: verify the Tests blocks are correct
 ├── README.md             # this file
 └── .gitignore            # hides reference/ so solutions never get committed
 ```
@@ -60,8 +61,10 @@ from scratch:
 | footer | `Back to index` link, optional `Related exercises` list |
 
 `Tests` is the authoritative part: it fixes the function names, their signatures
-and their return values, and it is what the pre-submission checker runs. 48 of the
-58 pages currently have one.
+and their return values, and it is what the pre-submission checker runs. 53 of the
+58 pages have one; the five without are warm-ups students never submit
+(`gc_content`, `gc_content_input`, `g_or_c`, `join_cds`, `tetrapeptides`).
+Every submittable exercise has one.
 
 **Function names come from the page, not from the exercise name.** An exercise may
 require several functions with their own names — `promoters`, for instance,
@@ -76,8 +79,9 @@ content and any printing happens under an `if __name__ == "__main__":` guard.
 
 1. Copy the closest existing page to `<new_name>.html`.
 2. Update the `<h1>`, `Description`, `Hint` and `Examples`.
-3. Write the `Tests` block, then verify it against a real solution before
-   committing (see below) — a wrong official doctest blocks every student.
+3. Write the `Tests` block, then verify it with
+   `python3 validate_official_tests.py <new_name>` before committing — a wrong
+   official doctest blocks every student.
 4. Add a link to the appropriate section of `index.html`:
    ```html
    <div class="exercise">
@@ -98,6 +102,9 @@ for f in *.html; do [ "$f" = index.html ] && continue
   grep -q '<h2>Tests</h2>' "$f" || echo "no Tests block: $f"; done
 ```
 
+The exercise pages use CRLF line endings. Keep them: rewriting a page with a
+tool that normalises newlines turns a one-line change into a whole-file diff.
+
 ## Reference solutions
 
 Solutions are **not kept in this repository** — it is public and the exercises are
@@ -109,9 +116,22 @@ verifiable:
 for f in reference/*.py; do python3 -m doctest "$f" || echo "FAILED: $f"; done
 ```
 
-Silence means every official doctest on the site is correct. `reference/` and
-`reference_tests/` are in `.gitignore` as a second line of defence, so a stray
-solution file cannot be committed here by accident.
+`reference/` is in `.gitignore` as a second line of defence, so a stray solution
+file cannot be committed here by accident.
+
+That only proves the docstrings inside the solutions pass. To prove that the
+**published** `Tests` blocks are correct, run the validator: it lifts each block
+straight out of the `.html` and runs it against `reference/<exercise>.py`, so the
+site and the solutions cannot drift apart unnoticed.
+
+```bash
+python3 validate_official_tests.py              # every page that has a solution
+python3 validate_official_tests.py promoters    # just one
+```
+
+It exits non-zero if any published example is wrong, which makes it the natural
+thing for a GitHub Action to run — though the action would need access to the
+solutions, so it only makes sense if `reference/` is reachable from CI.
 
 Two exercises need **Biopython** (`pip install biopython`): `exp_freq` and
 `score_seqs_substmat`.

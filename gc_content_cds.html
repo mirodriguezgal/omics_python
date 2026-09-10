@@ -44,6 +44,19 @@
   Minimum: 35.227    Maximum: 57.6
 </pre>
 
+<p>Solve it as a function <b>gc_content_cds(filename)</b> that <b>returns</b> the list of GC contents, one per exon, each <b>rounded to 3 decimals</b>. You can re-use <b>gc_content()</b> from <a href="gc_content_funct.html">gc_content_funct</a> for one sequence at a time, and get the minimum and the maximum from the returned list with <b>min()</b> and <b>max()</b>.</p>
+
+  <h2>Tests</h2>
+  <pre>    >>> gc = gc_content_cds("brca1_cds.dna")
+    >>> len(gc)
+    22
+    >>> gc[0]
+    37.5
+    >>> min(gc), max(gc)
+    (35.227, 57.6)
+    
+</pre >
+
   <hr>
 
   <p><a href="index.html">Back to index</a></p>

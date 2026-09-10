@@ -53,6 +53,22 @@ TTTTTTTT
 found 0 matches as indicated by *
 </pre >
 
+<p>You will need to create two functions:</p>
+<p><b>count_matches(seq1, seq2)</b> to return the number of matching positions.</p>
+<p><b>match_stars(seq1, seq2)</b> to return the line of <b>*</b> and spaces that marks them. Printing the two sequences and this line goes under <b>if __name__ == "__main__":</b></p>
+
+  <h2>Tests</h2>
+  <pre>    >>> count_matches('AAAAAAAA', 'AGCTATAA')
+    4
+    >>> count_matches('AAAAAAAA', 'TTTTTTTT')
+    0
+    >>> match_stars('AAAAAAAA', 'AGCTATAA')
+    '*   * **'
+    >>> match_stars('AAAAAAAA', 'TTTTTTTT')
+    '        '
+    
+</pre >
+
   <hr>
 
   <p><a href="index.html">Back to index</a></p>
