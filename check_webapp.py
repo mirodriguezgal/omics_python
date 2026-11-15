@@ -35,8 +35,9 @@ Correct answers for transcribe/translate/complement/reverse_complement are
 computed on the fly with Biopython, not hard-coded, so the checker matches
 whatever Biopython version is installed.
 
-USAGE
-    python check_webapp.py                 # checks the current directory
+USAGE  (save this file inside your project folder, next to app.py)
+    %run check_webapp.py                   # in a Jupyter notebook cell
+    python check_webapp.py                 # checks the folder this file is in
     python check_webapp.py --dir bioapp    # checks a specific project folder
     python check_webapp.py --json .        # machine-readable output
 
@@ -49,6 +50,7 @@ net, not a security boundary.
 """
 
 import argparse
+import builtins
 import datetime
 import hashlib
 import json
@@ -193,14 +195,16 @@ try:
     flask.Flask.run = lambda self, *a, **k: None
 except Exception as e:
     print(json.dumps({"fatal": f"could not import Flask: {e}. Is Flask installed? "
-                                 "(pip install flask)"}))
+                                 "Install it (in a notebook cell: %pip install flask; "
+                                 "in Anaconda Prompt/Terminal: conda install flask)"}))
     sys.exit(0)
 
 try:
     from Bio.Seq import Seq
 except Exception as e:
     print(json.dumps({"fatal": f"could not import Biopython: {e}. "
-                                 "(pip install biopython)"}))
+                                 "Install it (in a notebook cell: %pip install biopython; "
+                                 "in Anaconda Prompt/Terminal: conda install biopython)"}))
     sys.exit(0)
 
 app_path = os.path.join(project_dir, "app.py")
@@ -389,11 +393,15 @@ def print_report(file_checks, extra_tool_check, flask_checks, receipt, overall):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Check the Flask bioinformatics web app before submitting.")
-    ap.add_argument("dir", nargs="?", default=".", help="Project folder containing app.py (default: .)")
+    ap.add_argument("dir", nargs="?", default=None,
+                    help="Project folder containing app.py (default: the folder this script is in)")
     ap.add_argument("--dir", dest="dir_opt", default=None, help="Same as the positional argument.")
     ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON instead of a report.")
     args = ap.parse_args(argv)
-    project_dir = os.path.abspath(args.dir_opt or args.dir)
+    # Default to the checker's own folder, so a Run button (VS Code, Spyder)
+    # or a notebook started elsewhere still checks the project it sits in.
+    project_dir = os.path.abspath(
+        args.dir_opt or args.dir or os.path.dirname(os.path.abspath(__file__)))
 
     if not os.path.isdir(project_dir):
         print(f"'{project_dir}' is not a directory.")
@@ -430,4 +438,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    status = main()
+    # In Jupyter (%run) a non-zero sys.exit() prints a frightening
+    # "SystemExit" traceback under the verdict; the verdict says it all.
+    if not hasattr(builtins, "__IPYTHON__"):
+        sys.exit(status)

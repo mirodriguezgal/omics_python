@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Pre-submission check for the omics_python course.
 
-Run this in the folder holding the files you are about to upload to Moodle.
-It checks that your submission has the right files, the right structure, and
-that your doctests actually pass -- then prints READY TO SUBMIT or NOT READY.
+Save this file in the folder holding the files you are about to upload to
+Moodle, and run it there. It checks that your submission has the right files,
+the right structure, and that your doctests actually pass -- then prints
+READY TO SUBMIT or NOT READY.
 
-    python3 check_submission.py --task 2 .
+    In a Jupyter notebook cell:   %run check_submission.py --task 2
+    In a terminal:                python check_submission.py --task 2
+    In VS Code / Spyder:          press Run, then type the task number
+
+Step-by-step instructions for Windows, macOS and Linux:
+https://mirodriguezgal.github.io/omics_python/submission_check.html
 
 Only the standard library is required. Biopython is needed for a few
 exercises; the script says so plainly instead of showing a traceback, and
@@ -19,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import builtins
 import hashlib
 import json
 import os
@@ -264,6 +271,30 @@ def check_surnames(surnames, report):
         report.add(OK, f"all files use the surname {unique[0]!r}")
 
 
+def check_lookalikes(folder, report):
+    """Warn about files that look like a submission but will not be checked."""
+    entries = sorted(os.listdir(folder))
+    hidden_txt = [f for f in entries if f.lower().endswith(".py.txt")]
+    if hidden_txt:
+        report.add(
+            WARN,
+            f"file(s) ending in .py.txt: {', '.join(hidden_txt)}",
+            "These are text files, not Python files, so they are not checked.\n"
+            "Your computer is probably hiding file extensions. Rename them so the "
+            "name ends in .py\n(see 'File names' on the instructions page).",
+        )
+    notebooks = [f for f in entries if f.lower().endswith(".ipynb")]
+    if notebooks:
+        report.add(
+            WARN,
+            f"notebook(s) in this folder are not checked: {', '.join(notebooks)}",
+            "Only .py files are checked and graded. If you solved an exercise in "
+            "a notebook,\ncopy your functions into a .py file (in JupyterLab: "
+            "File > New > Python File).\nIf you used the notebook only to run "
+            "this check, do not upload it.",
+        )
+
+
 def check_commentary(folder, report):
     pdfs = [f for f in os.listdir(folder) if f.lower().endswith(".pdf")]
     if pdfs:
@@ -506,8 +537,10 @@ print(json.dumps(result))
 def biopython_hint(traceback_text):
     if "No module named 'Bio'" in traceback_text:
         return (
-            "This exercise needs Biopython, which is not installed. Install it "
-            "with:\n\n    python3 -m pip install biopython\n"
+            "This exercise needs Biopython, which is not installed. Install it, "
+            "then run the check again:\n\n"
+            "    in a Jupyter notebook cell:   %pip install biopython\n"
+            "    in Anaconda Prompt/Terminal:  conda install biopython\n"
         )
     return None
 
@@ -650,6 +683,16 @@ def build_receipt(task, ready, per_file):
 # --------------------------------------------------------------------------
 
 
+def ask_for_task():
+    """Ask which task to check, for students who press a Run button."""
+    valid = ", ".join(TASKS)
+    try:
+        answer = input(f"Which task are you checking ({valid})? ")
+    except EOFError:
+        sys.exit(f"error: say which task to check, for example:  --task 2")
+    return answer.strip()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="check_submission.py",
@@ -658,14 +701,15 @@ def main(argv=None):
     )
     parser.add_argument(
         "--task",
-        required=True,
-        help="which Moodle task: 1, 2, 3 or 4 (2.1 - 2.4 also accepted)",
+        help="which Moodle task: 1, 2, 3 or 4 (2.1 - 2.4 also accepted); "
+        "asked for if left out",
     )
     parser.add_argument(
         "folder",
         nargs="?",
-        default=".",
-        help="folder holding the files to submit (default: the current folder)",
+        default=None,
+        help="folder holding the files to submit "
+        "(default: the folder this script is in)",
     )
     parser.add_argument(
         "--list",
@@ -680,13 +724,18 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     args = parser.parse_args(argv)
 
-    task = resolve_task(args.task)
+    task = resolve_task(args.task if args.task is not None else ask_for_task())
 
     if args.list:
         print(describe_task(task))
         return 0
 
+    # By default check the folder the checker sits in, not the current
+    # directory: a Run button (VS Code, Spyder, IDLE) or a notebook may start
+    # it from elsewhere, and the instructions say to save it next to the files.
     folder = args.folder
+    if folder is None:
+        folder = os.path.dirname(os.path.abspath(__file__))
     if not os.path.isdir(folder):
         sys.exit(f"error: {folder!r} is not a folder")
 
@@ -716,6 +765,7 @@ def main(argv=None):
     check_selection(task, found, unknown, overview)
     check_surnames(surnames, overview)
     check_commentary(folder, overview)
+    check_lookalikes(folder, overview)
     reports.append(overview)
 
     per_file = []
@@ -754,4 +804,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    status = main()
+    # In Jupyter (%run) a non-zero sys.exit() prints a frightening
+    # "SystemExit" traceback under the verdict; the verdict says it all.
+    if not hasattr(builtins, "__IPYTHON__"):
+        sys.exit(status)

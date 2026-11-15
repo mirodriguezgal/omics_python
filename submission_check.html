@@ -27,12 +27,33 @@
     th {
         background: #f4f4f4
     }
+    p.start {
+        background: #e8f1fb;
+        border-left: 4px solid #3b7dd8;
+        padding: 10px
+    }
+    .ref {
+        color: #555;
+        font-size: 16px;
+        font-style: italic
+    }
+    kbd {
+        border: 1px solid #aaa;
+        border-radius: 3px;
+        padding: 0 4px;
+        background: #f8f8f8
+    }
   </style>
 </head>
 
 
 <body>
   <h1>Checking your submission</h1>
+
+  <p class="start"><b>New to Python files?</b> First read how to install the
+     programs and create your <b>.py</b> files with JupyterLab or VS Code:<br>
+     &rarr; <a href="setup_windows.html"><b>on Windows</b></a>
+     &nbsp;&nbsp;&rarr; <a href="setup_mac.html"><b>on macOS</b></a></p>
 
   <p>Before you upload anything to Moodle, run <b>check_submission.py</b> on the
      files you are about to hand in. It tells you whether your submission has the
@@ -61,6 +82,8 @@
         <a href="brca1_cds.dna">brca1_cds.dna</a>.</li>
   </ul>
 
+  <p class="ref">Seen in class: reading a file with <b>open()</b> &mdash; <i>2a_FilesDictionaries.pdf</i>, slide 4. The data files: <b>brca1_cds.dna</b> &mdash; <i>2a_FilesDictionaries.pdf</i>, slides 6&ndash;7; <b>gencode.txt</b> &mdash; <i>3_Practicals.pdf</i>, slide 8; the promoters sequence &mdash; <i>3_Practicals.pdf</i>, slide 15.</p>
+
   <h2>2. What each file must look like</h2>
 
   <p>All the code that is tested lives <b>inside functions</b>, and each function
@@ -68,9 +91,23 @@
      may run when the file is imported, so if you want the script to print
      something, put that under a guard at the bottom.</p>
 
+  <p class="ref">Seen in class: defining a function with <b>def</b>, its parameters, its description (docstring) and <b>return</b> &mdash; <i>2b_Functions.pdf</i>, slides 8&ndash;9.</p>
+
   <p>Because a doctest compares a <i>value</i>, your functions must
      <b>return</b> their result. Where an older exercise statement says
      "print", return the same content instead and print it under the guard.</p>
+
+  <p>The guard is the last two lines of the example below,
+     <b>if __name__ == "__main__":</b>. It means &ldquo;run these lines only when
+     I run this file myself&rdquo; (as in <b>python gc_content.py</b>), and not
+     when the file is <b>imported</b> &mdash; which is what the checker does to
+     test your functions.</p>
+
+  <p class="ref">Seen in class: the guard &mdash; <b>namemain1.py</b> and
+     <b>namemain2.py</b> in the Materials folder (run both, then import them, and
+     compare what <b>__name__</b> prints); <b>import</b> &mdash;
+     <b>functions.ipynb</b>; running a .py file from the terminal &mdash;
+     <i>1a_WarmingUp.pdf</i>, slides 13 and 27.</p>
 
   <pre><code>"""One line saying what this module does."""
 
@@ -94,26 +131,85 @@ if __name__ == "__main__":
      are the official ones: they fix the function names, what the functions take,
      and what they return.</p>
 
+  <p class="ref">Seen in class: doctests inside a docstring &mdash; <i>2b_Functions.pdf</i>, slides 10&ndash;11; the exercise collection website &mdash; <i>2b_Functions.pdf</i>, slide 10.</p>
+
   <h2>3. Download the checker</h2>
 
-  <p>Once, into the folder that holds your submission files:</p>
+  <p><b>Right-click</b> this link and choose <b>Save link as&hellip;</b>
+     (Safari: <b>Download Linked File As&hellip;</b>):</p>
 
-  <pre class="cmd"><code>wget https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py</code></pre>
+  <p style="font-size: 20px">&#11015;
+     <a href="https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py"
+        download="check_submission.py"><b>check_submission.py</b></a></p>
 
-  <p>If you have no <b>wget</b>, use <b>curl</b> instead:</p>
-
-  <pre class="cmd"><code>curl -O https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py</code></pre>
+  <p>Save it <b>in the same folder as the .py files you want to check</b>. Its
+     name must be exactly <b>check_submission.py</b> &mdash; not
+     <b>check_submission.py.txt</b> and not <b>check_submission (1).py</b>. If
+     the browser shows the code instead of saving it, press
+     <kbd>Ctrl</kbd>+<kbd>S</kbd> (Mac: <kbd>&#8984;</kbd>+<kbd>S</kbd>) on that
+     page and save it there with that name.</p>
 
   <h2>4. Run it</h2>
 
-  <p>From inside that folder, giving the number of the Moodle task
-     (the example is task 2):</p>
+  <h3>Open a terminal in that folder</h3>
 
-  <pre class="cmd"><code>python3 check_submission.py --task 2 .</code></pre>
+  <p>A terminal is a window where you type commands. Open it <b>in the folder
+     that holds your .py files and the checker</b>, in one of these ways:</p>
+
+  <p class="ref">Seen in class: opening a terminal &mdash; <i>1a_WarmingUp.pdf</i>, slide 14; the terminal, JupyterLab and VS Code tiles in Anaconda Navigator &mdash; <i>1a_WarmingUp.pdf</i>, slide 16.</p>
+
+  <ul>
+    <li><b>JupyterLab</b> (Windows and Mac): in the file panel on the left,
+        open your task folder, then <b>File &gt; New &gt; Terminal</b>. The
+        terminal starts in that folder.</li>
+    <li><b>VS Code</b> (Windows and Mac): <b>File &gt; Open Folder&hellip;</b>
+        and choose your task folder, then <b>Terminal &gt; New Terminal</b>. It
+        opens at the bottom, in that folder.</li>
+    <li><b>Windows</b>, without JupyterLab or VS Code: open <b>Anaconda
+        Prompt</b> from the Start menu, or click <b>Launch</b> on the
+        <b>CMD.exe Prompt</b> tile in Anaconda Navigator (not the plain Command
+        Prompt). Type
+        <b>cd /d</b> and a space, drag your task folder from File Explorer into
+        the window, and press <kbd>Enter</kbd>.</li>
+    <li><b>macOS</b>, without JupyterLab or VS Code: open <b>Terminal</b>
+        (<kbd>&#8984;</kbd>+<kbd>Space</kbd>, type <b>Terminal</b>). Type
+        <b>cd</b> and a space, drag your task folder from Finder into the
+        window, and press <kbd>Enter</kbd>.</li>
+  </ul>
+
+  <p>To be sure you are in the right folder, type <b>dir</b> (Windows) or
+     <b>ls</b> (Mac) and press <kbd>Enter</kbd>: you should see your .py files
+     and <b>check_submission.py</b> listed.</p>
+
+  <h3>Run your Python tests</h3>
+
+  <p>While you work, you can run the doctests of one file on its own. Type
+     this, with your own file name, and press <kbd>Enter</kbd>:</p>
+
+  <pre class="cmd"><code>python -m doctest -v Rodriguez_palindromes.py</code></pre>
+
+  <p class="ref">Seen in class: the same command, <b>python -m doctest dna2rna.py -v</b> &mdash; <i>2b_Functions.pdf</i>, slide 11.</p>
+
+  <p>It shows each test and what it expected. The last line says
+     <b>Test passed.</b> when all of them pass, or <b>***Test Failed***</b>
+     followed by how many failed; scroll up to see which.</p>
+
+  <h3>Run the checker</h3>
+
+  <p>When your files are ready, run the checker, giving the number of the
+     Moodle task (the example is task 2):</p>
+
+  <pre class="cmd"><code>python check_submission.py --task 2 .</code></pre>
 
   <p>To see what a task expects before you start:</p>
 
-  <pre class="cmd"><code>python3 check_submission.py --task 2 --list</code></pre>
+  <pre class="cmd"><code>python check_submission.py --task 2 --list</code></pre>
+
+  <p>On a Mac, if the terminal answers <b>command not found: python</b>, type
+     <b>python3</b> instead of <b>python</b> in these commands. On Windows, if
+     it opens the Microsoft Store or says <b>'python' is not recognized</b>,
+     you are not in Anaconda's terminal: use Anaconda Prompt, or the terminal
+     inside JupyterLab.</p>
 
   <h2>5. Read the result</h2>
 
@@ -180,20 +276,23 @@ Receipt: OMX1.0-task2-READY-2files-fe1f7958914d
     <tr>
       <td>doctests failed, with EOFError on <b>input()</b></td>
       <td>A function you doctest is waiting for typing. Read the input under the
-          <b>__main__</b> guard and pass the value in as an argument instead.</td>
+          <b>__main__</b> guard and pass the value in as an argument instead.
+          <span class="ref">(<b>input()</b>: <i>2b_Functions.pdf</i>, slide 5;
+          parameters: slide 8.)</span></td>
     </tr>
     <tr>
       <td>still running after 60 seconds</td>
       <td>An endless loop, or a call to <b>input()</b>. Same fix as above.</td>
     </tr>
     <tr>
-      <td>FileNotFoundError on a data file</td>
+      <td>FileNotFoundError on a data file
+          <span class="ref">(errors: <i>3_Practicals.pdf</i>, slide 3)</span></td>
       <td>Copy the data file into the same folder as your .py, and open it by its
           bare name, not by a path from your own computer.</td>
     </tr>
     <tr>
       <td>Biopython is not installed</td>
-      <td>This blocks you: the doctests cannot run without it. Run <b>python3 -m pip install biopython</b>. Only <b>exp_freq</b> and
+      <td>This blocks you: the doctests cannot run without it. Run <b>conda install biopython</b> in the terminal. Only <b>exp_freq</b> and
           <b>score_seqs_substmat</b> need it.</td>
     </tr>
   </table>

@@ -18,6 +18,8 @@ pre-submission checker, and the instructor's bookkeeping — not the submissions
 omics_python/
 ├── index.html            # the exercise index — 8 sections, 58 exercises
 ├── submission_check.html # student-facing: how to run the checker
+├── setup_windows.html    # student-facing: install Anaconda/VS Code, create a .py (Windows)
+├── setup_mac.html        # the same for macOS; both linked from submission_check.html
 ├── <exercise>.html       # one page per exercise (see "Anatomy of a page")
 ├── *.fasta *.dna *.txt *.fa   # data files the exercises read
 ├── check_submission.py   # the pre-submission gate students download
@@ -98,7 +100,7 @@ To check that no page and no index entry has gone stale:
 ```bash
 # every exercise file is linked from the index, and every index link exists
 diff <(grep -o 'href="[a-z_0-9]*\.html"' index.html | sed 's/href="//;s/"//' | sort) \
-     <(ls *.html | grep -v '^index.html$' | sort)
+     <(ls *.html | grep -v -e '^index.html$' -e '^setup_' | sort)
 
 # which pages still lack an official-tests block
 for f in *.html; do [ "$f" = index.html ] && continue
@@ -141,13 +143,22 @@ Two exercises need **Biopython** (`pip install biopython`): `exp_freq` and
 
 ## Pre-submission checker
 
-`check_submission.py` sits at the repo root. Students download that one file and
-run it in the folder they are about to upload:
+`check_submission.py` sits at the repo root. Students save that one file (browser
+*Save link as…*) into the folder they are about to upload and run it there.
+Most use Anaconda on Windows or macOS and have never opened a terminal, so the
+checker is built to be run three ways:
 
-```bash
-wget https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py
-python3 check_submission.py --task 2 .
+```text
+%run check_submission.py --task 2         # JupyterLab notebook cell
+python check_submission.py --task 2       # Anaconda Prompt / Terminal
+(Run button in VS Code or Spyder)         # asks "Which task?" when --task is left out
 ```
+
+With no folder argument it checks the folder **it sits in**, not the current
+directory, so a Run button started from elsewhere still checks the right files.
+Under `%run` it skips the final `sys.exit()`, which would otherwise print a
+`SystemExit` traceback under every `NOT READY`. It also warns about notebooks
+and `*.py.txt` files (hidden extensions), the two usual non-programmer slips.
 
 It reports per file and ends in `READY TO SUBMIT` or `NOT READY` (exit status 0
 or 1), plus a `Receipt` line that students paste into the Moodle assignment's
@@ -194,6 +205,10 @@ and one tool of the student's own, with its own routes and templates.
 wget https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_webapp.py
 python3 check_webapp.py .
 ```
+
+It accepts the same three ways of running as `check_submission.py`, and with
+no argument checks the folder it sits in. The tutorial PDF still shows only the
+`wget` / `python3` commands.
 
 It imports the student's `app.py` in a child process (with `Flask.run` stubbed
 out and a 25-second timeout, so a stray `app.run()` or a blocking route cannot

@@ -7,9 +7,14 @@ Moodle. It reports what is wrong and ends in either `READY TO SUBMIT` or
 The same instructions, with the troubleshooting table, are on the course site:
 <https://mirodriguezgal.github.io/omics_python/submission_check.html>
 
+New to Python files? How to install Anaconda / VS Code and create a `.py` with
+JupyterLab or VS Code:
+[Windows](https://mirodriguezgal.github.io/omics_python/setup_windows.html) ·
+[macOS](https://mirodriguezgal.github.io/omics_python/setup_mac.html)
+
 Only Python 3 is needed. Two exercises (`exp_freq`, `score_seqs_substmat`) also
 need Biopython; the script says so plainly rather than showing a traceback.
-Install it (`python3 -m pip install biopython`) before checking those two: with
+Install it (`conda install biopython`) before checking those two: with
 no Biopython their doctests cannot run, so the check cannot pass.
 
 The last task, the **web application**, is checked by a different script,
@@ -30,20 +35,25 @@ Put everything you are handing in into one folder:
 
 ## 2. Download the checker
 
-Once, into that folder:
-
-```bash
-wget https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py
-# or, without wget:
-curl -O https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py
-```
+In the browser, right-click
+[check_submission.py](https://raw.githubusercontent.com/mirodriguezgal/omics_python/main/check_submission.py)
+→ *Save link as…*, and save it in **the same folder as the `.py` files** you
+want to check, named exactly `check_submission.py`.
 
 ## 3. Run it
 
+Open a terminal **in that folder**: in JupyterLab, open the folder in the file
+panel, then *File > New > Terminal*; in VS Code, *File > Open Folder…*, then
+*Terminal > New Terminal*; otherwise Anaconda Prompt (Windows) or Terminal
+(macOS), then `cd` and drag the folder into the window.
+
 ```bash
-python3 check_submission.py --task 2 .        # the example is task 2
-python3 check_submission.py --task 2 --list   # what this task expects
+python -m doctest -v Rodriguez_palindromes.py   # just your doctests, one file
+python check_submission.py --task 2 .           # the full check; task 2 as example
+python check_submission.py --task 2 --list      # what this task expects
 ```
+
+Use `python3` instead of `python` if the Mac terminal says `command not found`.
 
 `--task` takes `1`, `2`, `3` or `4`; the slide numbering `2.1`–`2.4` also works.
 

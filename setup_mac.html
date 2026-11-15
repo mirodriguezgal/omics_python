@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Writing your .py files on macOS</title>
+  <style>
+    p, li {
+        font-size: 18px
+    }
+    pre {
+        font-size: 16px
+    }
+    pre.cmd {
+        background: #f4f4f4;
+        border-left: 4px solid #999;
+        padding: 10px
+    }
+    .note {
+        background: #fff8e1;
+        border-left: 4px solid #e0a800;
+        padding: 4px 12px
+    }
+    .ref {
+        color: #555;
+        font-size: 16px;
+        font-style: italic
+    }
+    kbd {
+        border: 1px solid #aaa;
+        border-radius: 3px;
+        padding: 0 4px;
+        background: #f8f8f8
+    }
+  </style>
+</head>
+
+
+<body>
+  <h1>Writing your .py files on macOS</h1>
+
+  <p>Every exercise is handed in as a <b>Python file</b>: a plain text file
+     whose name ends in <b>.py</b>. This page shows how to create one with
+     <b>JupyterLab</b> or with <b>VS Code</b>, both started from <b>Anaconda
+     Navigator</b>. Pick one of the two; you do not need both.</p>
+
+  <p>A Jupyter <b>notebook</b> (a file ending in <b>.ipynb</b>) is <i>not</i> a
+     .py file and is not accepted. You can try ideas in a notebook, but your
+     final code must be in a .py file.</p>
+
+  <h2>1. Install the programs</h2>
+
+  <p class="ref">Seen in class: editors for Python, including VS Code and Spyder &mdash; <i>1a_WarmingUp.pdf</i>, slide 15; Anaconda Navigator &mdash; slide 16; VS Code &mdash; slide 17; JupyterLab &mdash; slide 18.</p>
+
+  <ul>
+    <li><b>Anaconda</b> (includes Python, Anaconda Navigator and JupyterLab):
+        <a href="https://www.anaconda.com/download">anaconda.com/download</a>.
+        Choose the <b>Mac</b> installer that matches your computer
+        (<b>Apple silicon</b> for M1/M2/M3/M4 Macs, <b>Intel</b> for older ones;
+        &#63743; menu &gt; <b>About This Mac</b> tells you which) and accept the
+        default options.</li>
+    <li><b>VS Code</b> (only if you want to use it):
+        <a href="https://code.visualstudio.com/download">code.visualstudio.com/download</a>
+        &rarr; <b>Mac</b>. Open the downloaded file and drag
+        <b>Visual Studio Code</b> into <b>Applications</b>. Then open VS Code, click the
+        <b>Extensions</b> icon on the left (four small squares), search for
+        <b>Python</b> and install the one by <b>Microsoft</b>
+        (<a href="https://marketplace.visualstudio.com/items?itemName=ms-python.python">direct link</a>).</li>
+  </ul>
+
+  <h2>2. Make one folder for the task</h2>
+
+  <p>In <b>Finder</b>, create a new folder for each Moodle task
+     (<b>File &gt; New Folder</b>), for example <b>task2</b> inside
+     <b>Documents</b>. Your .py files, your PDF,
+     the data files and the checker all go in that folder.</p>
+
+  <div class="note">
+    <p><b>Show file extensions.</b> macOS hides the end of file names, so a
+       file that looks like <b>Rodriguez_palindromes.py</b> may really be
+       <b>Rodriguez_palindromes.py.txt</b>, which does not count. Turn this off
+       once: in Finder, <b>Finder &gt; Settings</b> (older macOS:
+       <b>Preferences</b>) <b>&gt; Advanced</b>, tick <b>Show all filename
+       extensions</b>.</p>
+    <p>Do not write your code in <b>TextEdit</b>: it saves formatted text, not
+       plain Python.</p>
+  </div>
+
+  <h2>3a. Create the .py file with JupyterLab</h2>
+
+  <p class="ref">Seen in class: JupyterLab, where a <b>.py</b> file such as <b>lorenz.py</b> sits next to the notebooks &mdash; <i>1a_WarmingUp.pdf</i>, slide 18. A <b>.py</b> file is &ldquo;statements in a text file&rdquo; &mdash; slide 13.</p>
+
+  <ol>
+    <li>Open <b>Anaconda Navigator</b> from <b>Applications</b> or Launchpad
+        (or press <kbd>&#8984;</kbd>+<kbd>Space</kbd> and type
+        <b>Navigator</b>).</li>
+    <li>Click <b>Launch</b> under <b>JupyterLab</b>. It opens in your web
+        browser.</li>
+    <li>In the file panel on the left, double-click your way into your task
+        folder (for example <b>Documents</b> &rarr; <b>task2</b>).</li>
+    <li><b>File &gt; New &gt; Python File</b>. A new file
+        <b>untitled.py</b> appears.</li>
+    <li>Right-click it in the file panel, choose <b>Rename</b>, and type the
+        name, for example <b>Rodriguez_palindromes.py</b>.</li>
+    <li>Write your code and save with <kbd>&#8984;</kbd>+<kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>3b. Create the .py file with VS Code</h2>
+
+  <p class="ref">Seen in class: VS Code &mdash; <i>1a_WarmingUp.pdf</i>, slide 17; launching it from Anaconda Navigator &mdash; slide 16.</p>
+
+  <ol>
+    <li>Open <b>Anaconda Navigator</b> and click <b>Launch</b> under
+        <b>VS Code</b>. If Navigator shows no VS Code tile, open VS Code from
+        <b>Applications</b> instead &mdash; step 4 below connects it to
+        Anaconda.</li>
+    <li><b>File &gt; Open Folder&hellip;</b> and choose your task folder.</li>
+    <li><b>File &gt; New File&hellip;</b>, type the file name, for example
+        <b>Rodriguez_palindromes.py</b>, press <kbd>Enter</kbd> and save it in
+        the task folder.</li>
+    <li>Make sure VS Code uses Anaconda's Python: press
+        <kbd>&#8984;</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, type
+        <b>Python: Select Interpreter</b>, and pick the one that mentions
+        <b>anaconda3</b> or <b>base</b>. You only do this once.</li>
+    <li>Write your code and save with <kbd>&#8984;</kbd>+<kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>Next</h2>
+
+  <p>Go back to <a href="submission_check.html">Checking your submission</a> to
+     download the checker into the same folder and run it.</p>
+
+  <hr>
+
+  <p><a href="submission_check.html">Back to Checking your submission</a>
+     &middot; <a href="index.html">Back to index</a></p>
+</body>
+</html>
