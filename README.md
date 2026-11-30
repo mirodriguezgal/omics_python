@@ -193,7 +193,9 @@ The last task is not an exercise page but a small Flask application:
 page of this repository that is a PDF rather than HTML — and `webapp_starter/`
 the working minimal app students start from — two Python files, six templates, one image, plus `app_motif.py` and
 `app_transform.py`, whose routes they paste into `app.py`, and
-`extra_tool.json.example`.
+`extra_tool.json.example`. `web_app.zip` (linked from row 6 of `index.html`)
+is that folder plus the tutorial PDF, zipped as `web_app/`; rebuild it whenever
+`webapp_starter/` changes.
 
 Graded part: two extra transformations (complementary and reverse complementary)
 and one tool of the student's own, with its own routes and templates.
