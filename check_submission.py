@@ -196,6 +196,53 @@ def collect_python_files(folder):
     return files
 
 
+def imported_names(path):
+    """Top-level module names a file imports, wherever the import statement is.
+
+    A file that does not parse imports nothing here; check_structure reports
+    the syntax error on its own.
+    """
+    with open(path, encoding="utf-8-sig", errors="replace") as handle:
+        source = handle.read()
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return set()
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.add(node.module.split(".")[0])
+    return names
+
+
+def find_helpers(submitted, others):
+    """Split `others` into helper modules and strays.
+
+    An exercise page may ask to re-use a function from an earlier exercise
+    (promoters re-uses rev_compl() from complementary), and the natural way is
+    `from Surname_complementary import rev_compl`. Such a file is not one of
+    this task's exercises, but the submission cannot run without it, so it is
+    accepted as a helper. A helper may import a further helper.
+
+    Returns (helpers, strays): helpers maps each helper path to the name of
+    a file that imports it.
+    """
+    by_stem = {os.path.basename(path)[:-3]: path for path in others}
+    helpers = {}
+    queue = list(submitted)
+    while queue:
+        importer = queue.pop()
+        for name in imported_names(importer):
+            path = by_stem.get(name)
+            if path and path not in helpers:
+                helpers[path] = os.path.basename(importer)
+                queue.append(path)
+    strays = [path for path in others if path not in helpers]
+    return helpers, strays
+
+
 def check_selection(task, found, unknown, report):
     """Verify the set of exercises matches what the task asks for."""
     spec = TASKS[task]
@@ -206,7 +253,10 @@ def check_selection(task, found, unknown, report):
             FAIL,
             f"{name} is not a valid file name for {spec['title']}",
             "Name each file <Surname>_<exercise>.py, using an exercise this "
-            "task accepts.\nRun with --list to see the accepted exercises.",
+            "task accepts.\nRun with --list to see the accepted exercises.\n"
+            "A file from another exercise is accepted only if one of your "
+            "files imports it\n(e.g. from Surname_complementary import "
+            "rev_compl); otherwise remove it from the folder.",
         )
 
     for name in spec["required"]:
@@ -546,14 +596,23 @@ def biopython_hint(traceback_text):
 
 
 def run_doctests(folder, path, exercise, report, expect_doctests=True):
-    """Import the file and run its doctests in a child process."""
-    reference = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "reference_tests",
-        f"{exercise}.txt",
-    )
-    command = [sys.executable, "-c", RUNNER, os.path.abspath(path), f"submission_{exercise}"]
-    if os.path.exists(reference):
+    """Import the file and run its doctests in a child process.
+
+    exercise is None for a helper module: its own doctests run, but no
+    official tests, since it is not graded as an exercise of this task.
+    """
+    if exercise is None:
+        # Import it under its own name, as the files that use it do.
+        modname, reference = os.path.basename(path)[:-3], None
+    else:
+        modname = f"submission_{exercise}"
+        reference = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "reference_tests",
+            f"{exercise}.txt",
+        )
+    command = [sys.executable, "-c", RUNNER, os.path.abspath(path), modname]
+    if reference and os.path.exists(reference):
         command.append(reference)
 
     try:
@@ -752,32 +811,46 @@ def main(argv=None):
             "about to upload.",
         )
 
-    found, surnames, unknown = {}, [], []
+    found, surnames, others = {}, [], []
     for path in python_files:
         stem = os.path.basename(path)[:-3]
         surname, exercise = split_filename(stem, known)
         if exercise is None:
-            unknown.append(os.path.basename(path))
+            others.append(path)
         else:
             found.setdefault(exercise, path)
             surnames.append(surname)
 
+    helpers, strays = find_helpers(found.values(), others)
+    unknown = [os.path.basename(path) for path in strays]
+
     check_selection(task, found, unknown, overview)
+    for path, importer in sorted(helpers.items()):
+        overview.add(
+            WARN,
+            f"{os.path.basename(path)} is imported by {importer}, so it is "
+            "accepted as a helper module",
+            "Upload it to Moodle together with your other files: without it, "
+            f"{importer} cannot run.",
+        )
     check_surnames(surnames, overview)
     check_commentary(folder, overview)
     check_lookalikes(folder, overview)
     reports.append(overview)
 
     per_file = []
-    for exercise, path in sorted(found.items()):
-        report = Report(f"{os.path.basename(path)}  ({exercise})")
+    to_check = sorted(found.items()) + [(None, path) for path in sorted(helpers)]
+    for exercise, path in to_check:
+        label = exercise or "helper module"
+        report = Report(f"{os.path.basename(path)}  ({label})")
         # utf-8-sig: a file saved by a Windows editor may start with a BOM,
         # which Python itself accepts but ast.parse() would reject.
         with open(path, encoding="utf-8-sig", errors="replace") as handle:
             source = handle.read()
         runnable, has_doctests = check_structure(path, source, report)
         if runnable:
-            check_data_files(folder, exercise, report)
+            if exercise:
+                check_data_files(folder, exercise, report)
             run_doctests(folder, path, exercise, report, has_doctests)
         reports.append(report)
         per_file.append((os.path.basename(path), sha256_file(path), not report.failed()))

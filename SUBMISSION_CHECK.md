@@ -80,6 +80,10 @@ Paste the `Receipt` line into the assignment's online-text box in Moodle.
 ## What it checks
 
 1. the folder holds the files the task asks for, no more and no fewer;
+   a file from another exercise is accepted as a *helper module* only if one
+   of the submitted files imports it (e.g. promoters re-using `rev_compl()`
+   via `from Surname_complementary import rev_compl`); it must then be
+   uploaded too;
 2. each file is named `<Surname>_<exercise>.py`, all with the same surname;
 3. a commentary `.pdf` is present;
 4. each file compiles;
